@@ -72,7 +72,7 @@ interface AnalysisStateDto {
   recommendations: Recommendation[];
   trace: Array<{ node_name: string; status: string; latency_ms: number }>;
   report: { disclaimer: string; ai_generated_label_tr: string } | null;
-  errors: Array<{ node: string; message: string }>;
+  errors: Array<{ node: string; code?: string; message: string }>;
 }
 
 const SAMPLE_PROMPTS = [
@@ -129,10 +129,16 @@ export function AssistantClient(): React.ReactElement {
       });
       const startData = (await startRes.json()) as {
         job_id?: string;
+        state?: AnalysisStateDto | null;
         error?: { message?: string };
       };
       if (!startRes.ok || !startData.job_id) {
         setError(startData.error?.message ?? "Analiz başlatılamadı.");
+        return;
+      }
+      if (startData.state) {
+        setJobState(startData.state);
+        setAnswers({});
         return;
       }
       const detailRes = await fetch(`/api/ai/analysis/${startData.job_id}`);
@@ -212,7 +218,10 @@ export function AssistantClient(): React.ReactElement {
     setReportMsg("PDF raporu oluşturuldu. Raporlar sekmesinden indirebilirsiniz.");
   }
 
-  const completedNodes = new Set(jobState?.trace.map((t) => t.node_name) ?? []);
+  const stepStatusMap = new Map<string, string>();
+  for (const entry of jobState?.trace ?? []) {
+    stepStatusMap.set(entry.node_name, entry.status);
+  }
 
   return (
     <div className="space-y-6">
@@ -317,23 +326,51 @@ export function AssistantClient(): React.ReactElement {
                 AI tarafından oluşturulan özet — sayısal değerler Finance Engine ile doğrulanır.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              {WORKFLOW_STEPS.map((step) => {
-                const done = completedNodes.has(step);
-                return (
-                  <span
-                    key={step}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
-                      done
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                        : "border-border bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {done ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : null}
-                    {step}
-                  </span>
-                );
-              })}
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                {WORKFLOW_STEPS.map((step) => {
+                  const st = stepStatusMap.get(step);
+                  const isOk = st === "ok" || st === "short_circuited";
+                  const isFailed = st === "failed";
+                  const isPaused = st === "paused";
+                  const badgeClass = isOk
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : isFailed
+                      ? "border-red-300 bg-red-50 text-red-800"
+                      : isPaused
+                        ? "border-amber-300 bg-amber-50 text-amber-800"
+                        : "border-border bg-muted text-muted-foreground";
+                  return (
+                    <span
+                      key={step}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${badgeClass}`}
+                    >
+                      {isOk ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : null}
+                      {isFailed ? <AlertCircle className="h-3 w-3" aria-hidden="true" /> : null}
+                      {step}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {jobState.errors.length > 0 ? (
+                <div className="space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+                  {jobState.errors.map((err, idx) => (
+                    <div key={`${err.node}-${idx}`}>
+                      <p className="font-medium">
+                        Hata ({err.node}): {err.message}
+                      </p>
+                      {err.code === "PROVIDER_NOT_CONFIGURED" ? (
+                        <p className="mt-1 text-xs text-red-800">
+                          Vercel → <strong>ai-finance-agent-api</strong> → Settings → Environment
+                          Variables bölümüne <strong>GOOGLE_API_KEY</strong> ekleyip Redeploy
+                          yapmanız gerekiyor.
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 

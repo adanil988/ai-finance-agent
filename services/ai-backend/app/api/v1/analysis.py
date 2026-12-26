@@ -36,6 +36,7 @@ class StartAnalysisResponse(BaseModel):
     status: str
     deduplicated: bool = False
     message: str
+    state: AnalysisState | None = None
 
 
 class ClarificationsRequest(BaseModel):
@@ -139,6 +140,7 @@ async def start_analysis(
         status=result.state.status,
         deduplicated=result.deduplicated,
         message=msg,
+        state=result.state,
     )
 
 
