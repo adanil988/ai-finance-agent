@@ -1,0 +1,260 @@
+[
+  {
+    "id": "standard_turkish_batch",
+    "description": "Standart Türkçe işlemler toplu sınıflandırma (11 farklı kategori)",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "Migros haftalık alışveriş", "amount_minor": 145000, "currency": "TRY"},
+        {"item_index": 1, "kind": "expense", "description": "İGDAŞ doğal gaz faturası", "amount_minor": 98000, "currency": "TRY"},
+        {"item_index": 2, "kind": "expense", "description": "İETT İstanbulkart dolumu", "amount_minor": 65000, "currency": "TRY"},
+        {"item_index": 3, "kind": "expense", "description": "Aralık ayı ev kirası", "amount_minor": 1500000, "currency": "TRY"},
+        {"item_index": 4, "kind": "expense", "description": "Netflix aylık abonelik", "amount_minor": 29999, "currency": "TRY"},
+        {"item_index": 5, "kind": "expense", "description": "Kahve Dünyası kahve ve tatlı", "amount_minor": 32000, "currency": "TRY"},
+        {"item_index": 6, "kind": "expense", "description": "Nöbetçi eczane ilaç ödemesi", "amount_minor": 42000, "currency": "TRY"},
+        {"item_index": 7, "kind": "debt_payment", "description": "Kredi kartı dönem borcu ödemesi", "amount_minor": 400000, "currency": "TRY"},
+        {"item_index": 8, "kind": "income", "description": "Aralık maaş ödemesi", "amount_minor": 5200000, "currency": "TRY"},
+        {"item_index": 9, "kind": "saving", "description": "BES düzenli katkı payı", "amount_minor": 300000, "currency": "TRY"},
+        {"item_index": 10, "kind": "expense", "description": "MTV vergi ödemesi", "amount_minor": 215000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "groceries", "subcategory": "Süpermarket", "reason_tr": "Süpermarket alışverişi.", "confidence": "0.97", "needs_user_review": false},
+        {"item_index": 1, "category_slug": "utilities", "subcategory": "Doğal gaz", "reason_tr": "Düzenli enerji faturası.", "confidence": "0.98", "needs_user_review": false},
+        {"item_index": 2, "category_slug": "transportation", "subcategory": "Toplu taşıma", "reason_tr": "Toplu ulaşım yüklemesi.", "confidence": "0.96", "needs_user_review": false},
+        {"item_index": 3, "category_slug": "housing", "subcategory": "Kira", "reason_tr": "Aylık konut kirası.", "confidence": "0.99", "needs_user_review": false},
+        {"item_index": 4, "category_slug": "subscriptions", "subcategory": "Dijital platform", "reason_tr": "Aylık dijital abonelik.", "confidence": "0.95", "needs_user_review": false},
+        {"item_index": 5, "category_slug": "dining_out", "subcategory": "Kafe", "reason_tr": "Dışarıda kafe harcaması.", "confidence": "0.92", "needs_user_review": false},
+        {"item_index": 6, "category_slug": "health", "subcategory": "İlaç", "reason_tr": "Eczane sağlık harcaması.", "confidence": "0.96", "needs_user_review": false},
+        {"item_index": 7, "category_slug": "debt_payment", "subcategory": "Kredi kartı", "reason_tr": "Borç ödeme kalemi.", "confidence": "0.97", "needs_user_review": false},
+        {"item_index": 8, "category_slug": "salary_income", "subcategory": "Maaş", "reason_tr": "Düzenli maaş geliri.", "confidence": "0.99", "needs_user_review": false},
+        {"item_index": 9, "category_slug": "savings", "subcategory": "BES", "reason_tr": "Tasarruf katkısı.", "confidence": "0.94", "needs_user_review": false},
+        {"item_index": 10, "category_slug": "taxes_official", "subcategory": "MTV", "reason_tr": "Resmî vergi ödemesi.", "confidence": "0.98", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": false,
+      "review_item_indices": [],
+      "categories": [
+        "groceries", "utilities", "transportation", "housing", "subscriptions",
+        "dining_out", "health", "debt_payment", "salary_income", "savings", "taxes_official"
+      ],
+      "assigned_by": [
+        "llm", "llm", "llm", "llm", "llm", "llm", "llm", "llm", "llm", "llm", "llm"
+      ],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "low_confidence_fallback_other",
+    "description": "Düşük güven skoru (0.52 < 0.75) other ve review durumuna düşer",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "ABC Ticaret pos ödemesi", "amount_minor": 85000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "clothing_care", "reason_tr": "Belirsiz işyeri.", "confidence": "0.52", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": true,
+      "review_item_indices": [0],
+      "categories": ["other"],
+      "assigned_by": ["fallback_other"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "hallucinated_slug_fallback",
+    "description": "Sözlükte olmayan kategori slug'ı other ve review olarak reddedilir",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "Online platform harcaması", "amount_minor": 50000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "crypto_trading", "reason_tr": "Kripto işlem.", "confidence": "0.91", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": true,
+      "review_item_indices": [0],
+      "categories": ["other"],
+      "assigned_by": ["fallback_other"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "kind_mismatch_income_to_groceries",
+    "description": "Tür uyumsuzluğu (income işlemine groceries atanması) other olarak düşürülür",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "income", "description": "Serbest proje ödemesi", "amount_minor": 1200000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "groceries", "reason_tr": "Yanlış tür eşleşmesi.", "confidence": "0.90", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": true,
+      "review_item_indices": [0],
+      "categories": ["other"],
+      "assigned_by": ["fallback_other"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "missing_llm_assignment_fallback",
+    "description": "LLM ikinci kalemi atlarsa deterministik olarak other/0.00/review atanır",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "Okul kitap ücreti", "amount_minor": 180000, "currency": "TRY"},
+        {"item_index": 1, "kind": "expense", "description": "Çocuk kreş aidatı", "amount_minor": 750000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "education", "reason_tr": "Eğitim kitap gideri.", "confidence": "0.95", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": true,
+      "review_item_indices": [1],
+      "categories": ["education", "other"],
+      "assigned_by": ["llm", "fallback_other"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "empty_items_short_circuit",
+    "description": "Boş item listesi 0 LLM çağrısıyla kısa devre olur",
+    "input": {
+      "items": []
+    },
+    "mock_output": null,
+    "expected": {
+      "short_circuited": true,
+      "llm_called": false,
+      "needs_user_review": false,
+      "review_item_indices": [],
+      "categories": [],
+      "assigned_by": [],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "high_confidence_other_requires_review",
+    "description": "LLM yüksek güvenle other seçse dahi kullanıcı incelemesi zorunludur",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "Çeşitli nakit çıkış", "amount_minor": 40000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "other", "reason_tr": "Kategori net değil.", "confidence": "0.85", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": true,
+      "review_item_indices": [0],
+      "categories": ["other"],
+      "assigned_by": ["llm"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "saving_goal_compatible_with_savings",
+    "description": "saving_goal türü savings kategorisiyle uyumludur",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "saving_goal", "description": "Acil durum fonu hedefi", "amount_minor": 10000000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "savings", "reason_tr": "Tasarruf hedefi.", "confidence": "0.94", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": false,
+      "review_item_indices": [],
+      "categories": ["savings"],
+      "assigned_by": ["llm"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "entertainment_and_family",
+    "description": "Eğlence ve Çocuk/Aile işlemleri doğru kategorilere gider",
+    "input": {
+      "items": [
+        {"item_index": 0, "kind": "expense", "description": "Sinema bileti iki kişi", "amount_minor": 45000, "currency": "TRY"},
+        {"item_index": 1, "kind": "expense", "description": "Bebek bezi ve mama", "amount_minor": 115000, "currency": "TRY"}
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "entertainment", "reason_tr": "Sinema etkinliği.", "confidence": "0.93", "needs_user_review": false},
+        {"item_index": 1, "category_slug": "family_children", "reason_tr": "Bebek ve aile ihtiyacı.", "confidence": "0.96", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": false,
+      "review_item_indices": [],
+      "categories": ["entertainment", "family_children"],
+      "assigned_by": ["llm", "llm"],
+      "expected_redacted_pii": []
+    }
+  },
+  {
+    "id": "pii_masked_original_description_preserved",
+    "description": "PII içeren açıklama LLM'ye maskeli gider, çıktıda orijinal açıklama birebir korunur",
+    "input": {
+      "items": [
+        {
+          "item_index": 0,
+          "kind": "expense",
+          "description": "Ev sahibi kira TR33 0006 1005 1978 6457 8413 26 tel: 0532 123 45 67 mail: ev@ornek.com",
+          "amount_minor": 1500000,
+          "currency": "TRY"
+        }
+      ]
+    },
+    "mock_output": {
+      "assignments": [
+        {"item_index": 0, "category_slug": "housing", "reason_tr": "Kira ödemesi.", "confidence": "0.97", "needs_user_review": false}
+      ]
+    },
+    "expected": {
+      "short_circuited": false,
+      "llm_called": true,
+      "needs_user_review": false,
+      "review_item_indices": [],
+      "categories": ["housing"],
+      "assigned_by": ["llm"],
+      "expected_redacted_pii": ["email", "iban", "phone"]
+    }
+  }
+]

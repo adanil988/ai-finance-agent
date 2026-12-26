@@ -1,0 +1,21 @@
+{
+  "name": "ai-finance-agent",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-Agent AI Personal Finance Platform (Next.js + FastAPI + LangGraph + Supabase)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @ai-finance/web dev",
+    "build": "pnpm --filter @ai-finance/web build",
+    "lint": "pnpm --filter @ai-finance/web lint",
+    "typecheck": "pnpm -r typecheck",
+    "test:web": "pnpm --filter @ai-finance/web test",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/tests/**/*.{ts,tsx}\" \"packages/**/src/**/*.ts\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/tests/**/*.{ts,tsx}\" \"packages/**/src/**/*.ts\""
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
