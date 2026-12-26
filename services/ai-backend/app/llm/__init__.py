@@ -13,6 +13,7 @@ from app.llm.errors import (
 )
 from app.llm.factory import FallbackLLMProvider, create_llm_provider
 from app.llm.gemini_adapter import GeminiLLMProvider
+from app.llm.local_adapter import LocalLLMProvider
 from app.llm.openai_adapter import OpenAILLMProvider
 from app.llm.pricing import MODEL_PRICING_PER_MILLION_USD, ModelPricing, estimate_cost_usd
 from app.llm.types import LLMRequest, LLMResponse, ModelProfile, TokenUsage
@@ -31,6 +32,7 @@ __all__ = [
     "LLMResponse",
     "LLMSchemaValidationError",
     "LLMTimeoutError",
+    "LocalLLMProvider",
     "ModelPricing",
     "ModelProfile",
     "OpenAILLMProvider",

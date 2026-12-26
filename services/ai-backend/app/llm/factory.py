@@ -9,6 +9,7 @@ from app.core.config import Settings
 from app.llm.base import LLMProvider
 from app.llm.errors import LLMConfigurationError, LLMError
 from app.llm.gemini_adapter import GeminiLLMProvider
+from app.llm.local_adapter import LocalLLMProvider
 from app.llm.openai_adapter import OpenAILLMProvider
 from app.llm.types import LLMRequest, LLMResponse, ModelProfile
 
@@ -53,6 +54,8 @@ class FallbackLLMProvider:
 
 def _build_single_provider(settings: Settings, name: str) -> LLMProvider:
     normalized = name.strip().lower()
+    if normalized == "local":
+        return LocalLLMProvider()
     if normalized == "gemini":
         return GeminiLLMProvider(settings)
     if normalized == "openai":

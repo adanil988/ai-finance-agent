@@ -8,10 +8,14 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.agents import (
+    AnalysisAgentOutput,
+    CriticLLMOutput,
     ExtractedItem,
     ExtractionOutput,
     LLMCategorizationEntry,
     LLMCategorizationOutput,
+    RiskAgentOutput,
+    SavingsAgentOutput,
 )
 from app.core.config import Settings
 from app.core.container import ServiceContainer
@@ -69,7 +73,7 @@ class _ApiMockProvider:
                         ),
                     ]
                 )
-        else:
+        elif request.profile == "categorization":
             out = LLMCategorizationOutput(
                 assignments=[
                     LLMCategorizationEntry(
@@ -86,6 +90,14 @@ class _ApiMockProvider:
                     ),
                 ]
             )
+        elif request.profile == "analysis":
+            out = AnalysisAgentOutput(insights=[])
+        elif request.profile == "risk":
+            out = RiskAgentOutput(risks=[])
+        elif request.profile == "savings":
+            out = SavingsAgentOutput(recommendations=[])
+        else:
+            out = CriticLLMOutput(decision="approved", issues=[])
         return LLMResponse(
             data=response_model.model_validate(out.model_dump()),
             provider="mock",

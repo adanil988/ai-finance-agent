@@ -44,14 +44,15 @@ def test_not_found_returns_standardized_error_envelope() -> None:
     assert "Traceback" not in response.text
 
 
-def test_app_starts_without_llm_api_keys_and_defaults_to_gemini_free_tier() -> None:
+def test_app_starts_without_llm_api_keys_and_defaults_to_local_provider() -> None:
     settings = Settings(
+        _env_file=None,
         app_env="test",
         google_api_key="",
         openai_api_key="",
         anthropic_api_key="",
     )
-    assert settings.default_llm_provider == "gemini"
+    assert settings.default_llm_provider == "local"
     assert settings.gemini_store_interactions is False
     assert settings.gemini_model_extraction == "gemini-3.5-flash-lite"
     assert settings.gemini_model_analysis == "gemini-4-hydrogen"

@@ -232,8 +232,9 @@ export function AssistantClient(): React.ReactElement {
             AI Finans Asistanı
           </CardTitle>
           <CardDescription>
-            Gelir, gider, borç veya tasarruf hedefinizi Türkçe yazın. Gerçek IBAN, TCKN, kart veya
-            telefon bilgisi girmeyin; tespit edilen kişisel veriler otomatik maskelenir.
+            Harici API anahtarı gerektirmeyen yerel çok ajanlı analiz motoruyla gelir, gider, borç
+            veya tasarruf hedefinizi Türkçe yazın. Gerçek IBAN, TCKN, kart veya telefon bilgisi
+            girmeyin; tespit edilen kişisel veriler otomatik maskelenir.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -438,6 +439,70 @@ export function AssistantClient(): React.ReactElement {
                     </CardHeader>
                   </Card>
                 ))}
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Ayıklanan İşlemler</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-sm">
+                    {jobState.extracted_items.length === 0 ? (
+                      <p className="text-muted-foreground">Ayıklanan işlem bulunamadı.</p>
+                    ) : (
+                      <div className="divide-y divide-border">
+                        {jobState.extracted_items.map((item, idx) => (
+                          <div
+                            key={`${item.description}-${idx}`}
+                            className="flex items-center justify-between gap-3 py-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-medium">{item.description}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {item.kind}
+                                {item.is_approximate ? " · yaklaşık" : ""}
+                              </p>
+                            </div>
+                            <span className="shrink-0 font-semibold tabular-nums">
+                              {item.amount_minor !== null
+                                ? formatMinorToDisplay(
+                                    item.amount_minor,
+                                    item.currency ?? jobState.currency,
+                                  )
+                                : "Belirsiz"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Kategori Dağılımı</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-sm">
+                    {jobState.metrics.categories.length === 0 ? (
+                      <p className="text-muted-foreground">Kategori dağılımı yok.</p>
+                    ) : (
+                      <div className="divide-y divide-border">
+                        {jobState.metrics.categories.map((cat) => (
+                          <div
+                            key={cat.category_name}
+                            className="flex items-center justify-between gap-3 py-2"
+                          >
+                            <span>{cat.category_name}</span>
+                            <span className="font-semibold tabular-nums">
+                              {formatMinorToDisplay(cat.total_minor, jobState.currency)} (%
+                              {cat.share_of_outflow_pct})
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
 
               <div className="grid gap-4 lg:grid-cols-2">

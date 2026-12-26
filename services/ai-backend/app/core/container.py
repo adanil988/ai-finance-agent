@@ -3,8 +3,6 @@
 from datetime import UTC, date, datetime
 from uuid import UUID, uuid4
 
-from app.agents.categorization import CategorizationAgent
-from app.agents.extraction import ExtractionAgent
 from app.core.config import Settings
 from app.finance.csv_importer import CSVImportPreview, CSVImportRecord
 from app.llm.base import LLMProvider
@@ -22,7 +20,7 @@ from app.schemas.finance import (
     TransactionUpdate,
 )
 from app.security.rate_limit import InMemoryRateLimiter
-from app.workflows.nodes import WorkflowNodes
+from app.workflows.nodes import build_full_workflow_nodes
 from app.workflows.orchestrator import AnalysisOrchestrator
 
 
@@ -218,13 +216,10 @@ class ServiceContainer:
         if self._orchestrator is not None:
             return self._orchestrator
         provider = self._provider or create_llm_provider(self.settings)
-        nodes = WorkflowNodes(
-            extraction_agent=ExtractionAgent(provider),
-            categorization_agent=CategorizationAgent(
-                provider,
-                override_store=self.override_store,
-                confidence_threshold=self.settings.categorization_confidence_threshold,
-            ),
+        nodes = build_full_workflow_nodes(
+            provider,
+            override_store=self.override_store,
+            confidence_threshold=self.settings.categorization_confidence_threshold,
             node_max_retries=1,
         )
         self._orchestrator = AnalysisOrchestrator(nodes, job_store=self.job_store)

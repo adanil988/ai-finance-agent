@@ -30,6 +30,7 @@
 | ADR-021 | FastAPI v1 API katmanı, kayan pencere rate limit (429), güvenlik başlıkları & BFF proxy | Kabul Edildi | 2026-12-26 |
 | ADR-022 | Next.js 16.5 tam arayüz (Recharts, CSP, 7 panel ekranı) & KVKK export/delete | Kabul Edildi | 2026-12-26 |
 | ADR-023 | Vercel Production config (`fra1`, Node 26 + Python 3.13), GitHub CI & 52 TR eval QA | Kabul Edildi | 2026-12-26 |
+| ADR-024 | Sıfır API anahtarlı varsayılan `LocalLLMProvider` (Türkçe kural/NLP motoru, `local`) | Kabul Edildi | 2026-12-26 |
 
 ---
 
@@ -153,3 +154,4 @@
 - **ADR-021 (FAZ 10):** Tüm `/api/v1/*` endpoint'leri JWKS JWT doğrulaması, kullanıcı sahiplik/IDOR koruması, kayan pencere rate limit (`HTTP 429` + `Retry-After`) ve güvenlik başlıklarıyla sunulur.
 - **ADR-022 (FAZ 11 & 14):** Frontend yalnızca sunucu-içi Next.js BFF (`/api/ai/*`) üzerinden backend'e konuşur; CSP ve güvenlik başlıkları `next.config.ts` içinde tanımlıdır; `runtime = 'edge'` hiçbir dosyada kullanılmaz. KVKK JSON export ve hesap silme akışları aktiftir.
 - **ADR-023 (FAZ 15–17):** 52 sentetik Türkçe vakalık eval seti, eş zamanlı 10 iş testi, statik secret/edge taraması, Vercel `fra1` yapılandırmaları, GitHub Actions CI pipeline ve `README.md` teslim edildi.
+- **ADR-024 (Sıfır API Anahtarı Varsayılanı):** Kullanıcı talebiyle `DEFAULT_LLM_PROVIDER` varsayılanı `local` (`LocalLLMProvider`) olarak güncellendi. Tüm 7 LangGraph ajanı (`extraction`, `categorization`, `analysis`, `risk`, `savings`, `critic` + deterministik `FinanceEngine` ve `Report`) harici API anahtarı ve ücret gerektirmeden çalışır; istendiğinde yalnızca ortam değişkeni değiştirilerek `gemini` veya `openai` sağlayıcılarına geçiş yapılabilir.

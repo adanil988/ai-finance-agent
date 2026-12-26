@@ -34,8 +34,8 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_secret_key: str = ""
 
-    # LLM Provider Defaults (ADR-011: Gemini Free Tier for dev/synthetic testing)
-    default_llm_provider: Literal["gemini", "openai", "anthropic"] = "gemini"
+    # LLM Provider Defaults (zero-key local engine by default; optional gemini/openai)
+    default_llm_provider: Literal["local", "gemini", "openai", "anthropic"] = "local"
     fallback_llm_provider: str = ""
 
     google_api_key: str = ""
